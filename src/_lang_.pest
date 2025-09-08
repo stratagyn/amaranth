@@ -1,0 +1,27 @@
+file = { SOI ~ block+ ~ EOI }
+block = { label ~ ":" ~ directive+ }
+directive = { variable | function_call | store_variable | instruction | operand }
+variable = @{ "$" ~ ("0" | (ASCII_NONZERO_DIGIT ~ ASCII_DIGIT*)) }
+store_variable = @{ "[" ~ variable ~ "]" }
+function_call = @{ "[[" ~ label_parameter ~ "]]" }
+instruction = { symbol ~ ("[" ~ operand ~ ("," ~ operand)* ~ "]")? }
+operand = { boolean | integer | real | variable | label_parameter | code }
+code = { "{" ~ directive* ~ "}" }
+label = @{ "." ~ identifier }
+label_parameter = @{ label ~ !":"}
+identifier = @{ (ASCII_ALPHA | "_") ~ (ASCII_ALPHANUMERIC | "_")* }
+symbol = @{ jump_symbol | logic_symbol ~ ":"? | math_symbol | identifier }
+logic_symbol = @{ (("=" | "!") ~ ("=" | "0")) | ((">" | "<") ~ "="?) | "!?" | "?" }
+math_symbol = @{"!" | "+" | "-" | "*" | "/" | "%" | "<<" | ">>" | "&" | "|" | "^" | "#"}
+jump_symbol = @{ "@" | ":" | ";" }
+boolean = @{"$T" | "$F"}
+integer = @{ ("+" | "-")? ~ (dec_int | hex_int | bin_int | octal_int) ~ integer_tag? }
+integer_tag = @{ ("u" | "i") ~ ("1" | "8" | "16" | "32" | "64") }
+dec_int = @{ ASCII_DIGIT+ ~ scientific? }
+scientific = @{ ("e" | "E") ~ ("+" | "-")? ~ ASCII_DIGIT+ }
+hex_int = @{"0x" ~ ASCII_HEX_DIGIT+}
+bin_int = @{ "0b" ~ ASCII_BIN_DIGIT{1,64} }
+octal_int = @{ "0o" ~ ASCII_OCT_DIGIT+}
+real = @{ ("+" | "-")? ~ ASCII_DIGIT* ~ "." ~ ASCII_DIGIT+ ~ scientific? ~ ("f32" | "f64")? }
+
+WHITESPACE = _{ " " | "\t" | "\r\n" | "\r" |"\n" }
