@@ -2,8 +2,9 @@
 
 `Amaranth` is a toy stack-based assembly-like language.
 
+## [Documentation](https://stratagyn.github.io/amaranth)
 
-# Example: Fibonacci Sequence
+## Example: Fibonacci Sequence
 
 ```
 .fib:
